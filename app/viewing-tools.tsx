@@ -9,7 +9,7 @@ export default function ViewingTools(){
  const close=useRef<HTMLButtonElement>(null);
  const previousFocus=useRef<HTMLElement|null>(null);
  const limit=(n:number)=>Math.min(8,Math.max(.15,n));
- useEffect(()=>{const main=document.querySelector('main');if(main)main.style.setProperty('zoom',String(pageZoom/100));return()=>{main?.style.removeProperty('zoom')}},[pageZoom]);
+ useEffect(()=>{const main=document.querySelector('main');if(main){main.style.setProperty('zoom',String(pageZoom/100));main.style.setProperty('width',`${10000/pageZoom}%`);main.style.setProperty('--screen-height',`${10000/pageZoom}dvh`)}return()=>{main?.style.removeProperty('zoom');main?.style.removeProperty('width');main?.style.removeProperty('--screen-height')}},[pageZoom]);
  useEffect(()=>{
   function open(e:MouseEvent){
    const clicked=e.target as Element;
@@ -42,7 +42,7 @@ export default function ViewingTools(){
  },[photo]);
  return <><div className="page-zoom-controls" aria-label="页面缩放">
  <span>页面</span><button aria-label="缩小整个页面" disabled={pageZoom<=50} onClick={()=>setPageZoom(v=>Math.max(50,v-10))}>−</button>
- <button aria-label="恢复页面原始大小" onClick={()=>setPageZoom(100)}>{pageZoom}%</button>
+ <button aria-label="适应窗口大小" onClick={()=>setPageZoom(100)}>{pageZoom===100?'适应窗口':`${pageZoom}%`}</button>
  <button aria-label="放大整个页面" disabled={pageZoom>=200} onClick={()=>setPageZoom(v=>Math.min(200,v+10))}>＋</button>
  </div>{photo&&<div className="image-inspector" role="dialog" aria-modal="true" aria-label="图片查看器">
  <div className="inspector-toolbar"><span>{photo.title}</span><button aria-label="缩小图片" onClick={()=>setScale(s=>limit(s/1.2))}>−</button><button aria-label="重置图片位置与大小" onClick={()=>{setScale(1);setPosition({x:0,y:0})}}>{Math.round(scale*100)}% · 复位</button><button aria-label="放大图片" onClick={()=>setScale(s=>limit(s*1.2))}>＋</button><a href={photo.original} target="_blank" rel="noreferrer">原文件 ↗</a><button ref={close} aria-label="关闭图片查看器" onClick={()=>setPhoto(null)}>关闭 ×</button></div>

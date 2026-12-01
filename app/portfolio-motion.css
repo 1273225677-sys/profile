@@ -1,4 +1,14 @@
 /* Motion is restrained and independent of the archive's staggered layout. */
+.cat-fit-reader{height:100dvh;box-sizing:border-box;padding:0 24px 50px;display:flex;flex-direction:column;background:white;overflow:hidden}
+.cat-reader-header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:62px;border-bottom:1px solid #aaa;flex-shrink:0}
+.cat-reader-header h1{font-size:20px;font-weight:400;margin:0}.cat-reader-header small{font-size:11px;margin-left:12px;color:#666}
+.cat-fit-reader button,.cat-fit-reader a{font-size:12px;cursor:pointer}.cat-fit-reader button:disabled{opacity:.3;cursor:default}
+.cat-reader-tabs{display:flex;gap:8px;padding:10px 0;flex-shrink:0;flex-wrap:wrap}.cat-reader-tabs button{padding:7px 16px;border:1px solid #aaa}.cat-reader-tabs button[aria-pressed=true]{background:#111;color:white}
+.cat-reader-body{flex:1;min-height:0;display:flex;gap:24px}.cat-reader-stage{position:relative;flex:1;min-width:0;min-height:0;overflow:auto;border:1px solid #bbb;background:linear-gradient(90deg,transparent 49.9%,#eee 50%,transparent 50.1%)}
+.cat-reader-stage .paper-size-controls{height:30px;box-sizing:border-box;white-space:nowrap}.cat-reader-stage .paper-size-controls>span{display:none}.cat-reader-stage .dragbar{height:24px;white-space:nowrap;overflow:hidden}.cat-reader-stage .image-caption{height:28px;box-sizing:border-box;padding:5px 10px}
+.cat-reader-description{width:280px;max-width:30%;overflow:auto;font-size:13px;line-height:1.9}.cat-reader-description h2{font-size:18px;font-weight:400}.cat-reader-description button{border-bottom:1px solid #777;margin-top:16px}
+.cat-reader-footer{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px}.cat-reader-footer>div,.cat-reader-footer nav{display:flex;gap:16px;align-items:center;font-size:12px}
+@media(max-width:759px){.cat-fit-reader{padding:0 10px 56px}.cat-reader-header{min-height:58px;gap:8px}.cat-reader-header h1{font-size:15px}.cat-reader-header small{display:none}.cat-reader-tabs{gap:4px}.cat-reader-tabs button{padding:6px 8px}.cat-reader-description{display:none}.cat-reader-footer{flex-wrap:wrap;justify-content:center;padding:7px 0;gap:8px}.cat-reader-footer nav{gap:12px}}
 .archive-file,.divider-file{transition:transform 560ms cubic-bezier(.22,.7,.25,1),opacity 420ms ease;cursor:pointer}
 .category-receded .file-sheet>path{stroke:#aaa}
 .category-receded .archive-tab-title{opacity:.65}
