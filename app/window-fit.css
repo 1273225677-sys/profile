@@ -33,3 +33,10 @@ main{max-width:none;min-width:0}
 @media(max-width:759px){.thin-nav{height:auto;min-height:35px;flex-wrap:wrap}.dossier-tabs[data-slot="tabs"]{min-width:0}.sheet-heading,.sheet-footer{gap:8px;flex-wrap:wrap}}
 
 .cat-fit-reader{height:var(--screen-height,100dvh)}
+
+.cat-reader-stage .physical-book{width:var(--cat-book-width);max-width:100%;margin:12px auto}
+.cat-reader-stage .book-spread.book-cover-only{width:50%}
+.cat-reader-stage .booklet-controls{margin-top:12px;display:flex;justify-content:center;gap:16px;align-items:center}
+.cat-reader-stage .book-instruction{margin:8px 0;font-size:11px}
+.book-page img.split-page{width:200%;max-width:none;object-fit:fill}
+.book-page img.split-right{transform:translateX(-50%)}

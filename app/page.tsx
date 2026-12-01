@@ -187,13 +187,13 @@ export default function Home(){
 }
 
 
-function Booklet({pages=bookPages,pdf="/tao/booklet.pdf",title="一方洮砚，一方山水",aspect=1.03,singleCover=false}:{pages?:{src:string}[],pdf?:string,title?:string,aspect?:number,singleCover?:boolean}){
+function Booklet({pages=bookPages,pdf="/tao/booklet.pdf",title="一方洮砚，一方山水",aspect=1.03,singleCover=false}:{pages?:{src:string;half?:string}[],pdf?:string,title?:string,aspect?:number,singleCover?:boolean}){
  const pageCount=pages.length;const lastSpread=singleCover?Math.ceil((pageCount-1)/2):Math.ceil(pageCount/2)-1;
  const left=(s:number)=>singleCover?s*2:s*2+1;const right=(s:number)=>singleCover?s*2+1:s*2+2;
  const [spread,setSpread]=useState(0);const [turn,setTurn]=useState<1|-1|0>(0);const swipe=useRef<number|null>(null);
  useEffect(()=>{if(!turn)return;const t=setTimeout(()=>{setSpread(s=>s+turn);setTurn(0)},720);return()=>clearTimeout(t)},[turn]);
  function flip(d:1|-1){if(turn||spread+d<0||spread+d>lastSpread)return;if(singleCover&&(spread===0||spread+d===0)){setSpread(spread+d);return}setTurn(d)}
- const page=(n:number,side:string)=><div className={`book-page ${side}`}>{n>0&&n<=pageCount?<img src={pages[n-1].src} alt={`小册子第 ${n} 页`} draggable={false}/>:<div className="book-endpaper">{title}</div>}</div>;
+ const page=(n:number,side:string)=><div className={`book-page ${side}`}>{n>0&&n<=pageCount?<img src={pages[n-1].src} className={pages[n-1].half?`split-page split-${pages[n-1].half}`:undefined} alt={`小册子第 ${n} 页`} draggable={false}/>:<div className="book-endpaper">{title}</div>}</div>;
  const target=spread+turn;const coverOnly=singleCover&&spread===0;
  return <div className="physical-book" style={{"--book-aspect":coverOnly?aspect/2:aspect} as React.CSSProperties}><div className={`book-spread${coverOnly?" book-cover-only":""}`} style={{aspectRatio:coverOnly?aspect/2:aspect}} role="group" aria-label="小册子，点击左右书页或左右滑动翻页" tabIndex={0} onKeyDown={e=>{if(e.key==='ArrowRight'){e.preventDefault();flip(1)}if(e.key==='ArrowLeft'){e.preventDefault();flip(-1)}}} onPointerDown={e=>swipe.current=e.clientX} onPointerUp={e=>{if(swipe.current!==null){const dx=e.clientX-swipe.current;swipe.current=null;if(Math.abs(dx)>35){flip(dx<0?1:-1);return}const rect=e.currentTarget.getBoundingClientRect();flip(coverOnly?1:e.clientX<rect.left+rect.width/2?-1:1)}}} onPointerCancel={()=>swipe.current=null}>
  {coverOnly?page(1,'cover'):<>{page(turn===-1?left(target):left(spread),'left')}{page(turn===1?right(target):right(spread),'right')}</>}
@@ -431,7 +431,7 @@ function SolarProject({width,reset,onReset,onBack}:{width:number,reset:number,on
 
 const catCategories=[["intro","项目概览"],["main","主书册"],["grey","灰色附册"],["square","方形册"],["display","书籍展示"]];
 function CatProject({reset,onReset,onBack}:{width:number,reset:number,onReset:()=>void,onBack:()=>void}){
- const [category,setCategory]=useState('intro'),[page,setPage]=useState(0);
+ const [category,setCategory]=useState('main'),[page,setPage]=useState(0);
  const stage=useRef<HTMLDivElement>(null),z=useRef(5);
  const [space,setSpace]=useState({width:600,height:400});
  useEffect(()=>{const el=stage.current;if(!el)return;const observer=new ResizeObserver(()=>setSpace({width:el.clientWidth,height:el.clientHeight}));observer.observe(el);return()=>observer.disconnect()},[]);
@@ -439,11 +439,14 @@ function CatProject({reset,onReset,onBack}:{width:number,reset:number,onReset:()
  const current=items[Math.min(page,items.length-1)];
  const cardWidth=Math.max(60,Math.min(space.width-32,(space.height-110)*current.width/current.height));
  const cardHeight=cardWidth*current.height/current.width+90;
+ const isBook=['main','grey','square'].includes(category);
+ const bookSheets=items.flatMap(a=>a.width/a.height>.95&&category!=='square'||category==='square'&&a.width/a.height>1.5?[{src:a.src,half:'left'},{src:a.src,half:'right'}]:[{src:a.src}]);
+ const bookAspect=category==='square'?1.83:1.22;
  function choose(key:string){setCategory(key);setPage(0)}
  return <div className="cat-fit-reader"><header className="cat-reader-header"><button onClick={onBack}>← 文件柜</button><h1>猫的另一种形状 <small>CAT / ANOTHER FORM</small></h1><button onClick={onReset}>适应窗口 / 复位</button></header>
  <nav className="cat-reader-tabs" aria-label="书籍分类">{catCategories.map(([key,label])=><button key={key} aria-pressed={category===key} onClick={()=>choose(key)}>{label}</button>)}</nav>
- <div className="cat-reader-body"><div className="cat-reader-stage" ref={stage} style={{'--prediction-width':`${cardWidth}px`} as React.CSSProperties}>
- <Paper key={`${category}-${page}`} id={`cat-${category}-${page}`} title={current.title} className="photo-print prediction-print" reset={reset} x={Math.max(12,(space.width-cardWidth)/2)} y={Math.max(10,(space.height-cardHeight)/2)} raise={()=>++z.current}><img src={current.src} alt={current.title} draggable={false}/><div className="image-caption"><a href={current.original} target="_blank" rel="noreferrer">查看原文件 ↗</a></div></Paper>
+ <div className="cat-reader-body"><div className="cat-reader-stage" ref={stage} style={{'--prediction-width':`${cardWidth}px`,'--cat-book-width':`${Math.max(80,Math.min(space.width-48,(space.height-110)*bookAspect))}px`} as React.CSSProperties}>
+ {isBook?<Booklet key={`${category}-${reset}`} pages={bookSheets} pdf={`/cat-book/${category}.pdf`} title="猫的另一种形状" aspect={bookAspect} singleCover/>:<Paper key={`${category}-${page}`} id={`cat-${category}-${page}`} title={current.title} className="photo-print prediction-print" reset={reset} x={Math.max(12,(space.width-cardWidth)/2)} y={Math.max(10,(space.height-cardHeight)/2)} raise={()=>++z.current}><img src={current.src} alt={current.title} draggable={false}/><div className="image-caption"><a href={current.original} target="_blank" rel="noreferrer">查看原文件 ↗</a></div></Paper>}
  </div>{category==='intro'&&<aside className="cat-reader-description"><h2>从一只猫开始，观察与转译。</h2><p>{works[17].desc}</p><button onClick={()=>choose('main')}>阅读主书册 →</button></aside>}</div>
- <footer className="cat-reader-footer"><div><button disabled={page===0} onClick={()=>setPage(n=>n-1)}>← 上一页</button><span aria-live="polite">{page+1} / {items.length}</span><button disabled={page===items.length-1} onClick={()=>setPage(n=>n+1)}>下一页 →</button></div><nav aria-label="完整 PDF"><a href="/cat-book/main.pdf" target="_blank" rel="noreferrer">主书册 ↗</a><a href="/cat-book/grey.pdf" target="_blank" rel="noreferrer">灰色附册 ↗</a><a href="/cat-book/square.pdf" target="_blank" rel="noreferrer">方形册 ↗</a></nav></footer></div>
+ <footer className="cat-reader-footer"><div style={{visibility:isBook?"hidden":"visible"}}><button disabled={page===0} onClick={()=>setPage(n=>n-1)}>← 上一页</button><span aria-live="polite">{page+1} / {items.length}</span><button disabled={page===items.length-1} onClick={()=>setPage(n=>n+1)}>下一页 →</button></div><nav aria-label="完整 PDF"><a href="/cat-book/main.pdf" target="_blank" rel="noreferrer">主书册 ↗</a><a href="/cat-book/grey.pdf" target="_blank" rel="noreferrer">灰色附册 ↗</a><a href="/cat-book/square.pdf" target="_blank" rel="noreferrer">方形册 ↗</a></nav></footer></div>
 }
