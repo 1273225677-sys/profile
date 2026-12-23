@@ -66,10 +66,10 @@ function Paper({id,title,children,className='',x,y,reset,raise}:{id:string,title
  </article>
 }
 
-const archiveTitles=['洮砚','境水','漂流者','织隐','预言','沙丘','共生','螺旋','解码','独行','手语','冬奥会开幕式','最后一行','论文实验','RippleGlow','月链','二十四节气','猫的另一种形状'];
+const archiveTitles=['洮砚','境水','漂流者','织隐','预言','沙丘','共生','螺旋','解码','独行','手语','冬奥会开幕式','最后一行','论文实验','RippleGlow','月链','二十四节气','猫的另一种形状','从黄河到白塔'];
 const archiveGroups=[
  {name:'交互装置',items:[1,4,5,8,10,12]},
- {name:'展览空间',items:[2,6]},
+ {name:'展览空间',items:[2,6,18]},
  {name:'数字体验',items:[7,9,15]},
  {name:'视觉设计',items:[0,11,16,17]},
  {name:'材料研究',items:[3,13,14]},
@@ -86,6 +86,7 @@ const tabPositions:[number,number][]=[
 ];
 tabPositions.splice(16,0,[270,860]);
 tabPositions.splice(17,0,[540,878]);
+tabPositions.splice(10,0,[790,582]);
 for(const position of tabPositions)position[1]=151+(position[1]-151)*0.96;
 for(const group of archiveGroups){
  files.push([group.name,group.name,...tabPositions[files.length]]);
@@ -110,6 +111,7 @@ Object.assign(works[14],{name:'RippleGlow',en:'RIPPLEGLOW',type:'发光刺绣 / 
 Object.assign(works[15],{name:'月链 MOON-LINK',en:'MOON-LINK',type:'机器人设计 / 月球探索概念',year:'2025',desc:'月链是一项面向月球洞穴探索与采样的仿生可变形链式机器人设计。方案通过关节角度控制，在卷曲滚动与伸展收缩之间切换，以适应开阔地形和狭窄空间；分布于关节的传感模块贴近地面，支持近距离感知与原位采样。项目以 Arduino 实现基础结构运动，并通过展板、档案、卡片与小册子呈现设计构想。',cover:'/moonlink/cover.jpg',real:true});
 Object.assign(works[16],{name:'二十四节气',en:'TWENTY-FOUR SOLAR TERMS',type:'字体设计 / 视觉实验',year:'—',desc:'以二十四节气为线索的字体设计系列。字形以流动的轮廓、叠色与柔和光晕呈现四时变化：从春日的浅绿与粉色，经过夏日的明亮色彩、秋日的暖橙，转入冬日的冷蓝。24 组字形按节气顺序展开，并延伸为单组展示、对开版式、横向档案与年度图谱。',cover:'/solar-terms/26.png',real:true});
 Object.assign(works[17],{name:'猫的另一种形状',en:'CAT / ANOTHER FORM',type:'书籍设计 / 图像与符号研究',year:'2026',desc:'《猫的另一种形状》是一组围绕猫展开的书籍设计，从图像观察出发，经由单纯手绘、图形异构与材料制作，探索同一主体在不同媒介中的视觉转化。主书册组织观察与创作的叙事，灰色附册呈现重复、放大与重组实验，方形册收录手绘图像。',cover:'/cat-book/main-1.jpg',real:true});
+Object.assign(works[18],{name:'从黄河到白塔',en:'FROM THE YELLOW RIVER TO THE WHITE PAGODA',type:'景观设计 / GIS 综合分析',year:'—',desc:'以兰州中山桥与白塔山之间的步行路线为线索，从黄河岸边的历史渡口出发，经过桥头展亭、滨水平台和山间庭院，在白塔下回望城市。',cover:'/lanzhou/cover.jpg',real:true});
 function outline(x:number,y:number,left:number,right:number,bottom:number){return `M ${left+14} ${y+48} H ${x-20} Q ${x-9} ${y+48} ${x-4} ${y+34} L ${x+8} ${y+8} Q ${x+12} ${y} ${x+25} ${y} H ${x+188} Q ${x+201} ${y} ${x+207} ${y+13} L ${x+218} ${y+39} Q ${x+223} ${y+48} ${x+235} ${y+48} H ${right-14} Q ${right} ${y+48} ${right} ${y+64} L ${right+5} ${bottom} H ${left-5} L ${left} ${y+64} Q ${left} ${y+48} ${left+14} ${y+48} Z`}
 export default function Home(){
  const backAction=useRef<()=>void>(()=>{});
@@ -143,7 +145,7 @@ export default function Home(){
  let cursor=files[0][3];
  const focusedY=files.map((row,i)=>{cursor+=weights[i]*step;return groupOpen?cursor:row[3]});
  return <><ReadingMotion project={selected}/><MaterialMotion project={selected}/><ViewingTools/><BackgroundMusic/><main className={p?'project-view':'archive-view'}>{!p?<>
- <header className="thin-nav"><a href="#">GG</a><span>theme</span><span>↗↗</span><span>keywords</span><span>↗↗</span><span>［作品档案］</span><span>2024—2026</span><button onClick={()=>open(17)} aria-label="打开最新作品猫的另一种形状">最新作品：猫的另一种形状 ↗</button></header>
+ <header className="thin-nav"><a href="#">GG</a><span>theme</span><span>↗↗</span><span>keywords</span><span>↗↗</span><span>［作品档案］</span><span>2024—2026</span><button onClick={()=>open(18)} aria-label="打开最新作品从黄河到白塔">最新作品：从黄河到白塔 ↗</button></header>
  <div className="research-layout"><section className="research-main"><div className="desk-labels"><span>ARCHIVE / {works.length} FILES</span><span>INDEX</span><span>MATERIALS</span></div><div className="archive-surface" data-open-category={groupOpen||undefined}><div className="column-lines"/>
  <svg id="archive-folders" className={`archive-svg${arriving?" archive-arriving":""}`} viewBox="0 0 1290 1283" aria-label="作品文件柜，悬停展开预览，点击打开作品" onPointerMove={resumeCategoryHover} onMouseLeave={()=>{setHover(null);categoryHoverLocked.current=false}}>
  <path d="M214 218 L140 1097 H1150 L1078 218Z" fill="#f5f5f5" stroke="#393939" strokeWidth="2"/>
@@ -176,7 +178,7 @@ export default function Home(){
  <path d="M540 1158 H749 Q762 1158 758 1170 L749 1196 Q747 1202 735 1202 H551 Q542 1202 540 1193 L532 1169 Q527 1158 540 1158Z" fill="#ffff8a" stroke="#393939" strokeWidth="2"/>
  <text className="drawer-label" x="645" y="1189" textAnchor="middle">my secret files</text>
  </svg><p className="archive-caption">作品档案 · 点击黑色标签展开类别 / 悬停预览</p>{groupOpen&&<button className="archive-close-category" onClick={()=>setGroupOpen(null)}>收拢 {groupOpen} ×</button>}</div></section>
- <aside className="research-sidebar"><div className="vertical-year">2024—2026</div><section className="archive-category" aria-label="最新作品"><h2>最新收录</h2><button className="real-project-entry" onClick={()=>open(17)}><img src={works[17].cover} alt="猫的另一种形状"/><span><b>猫的另一种形状</b><br/>书籍设计<br/>打开作品档案 ↗</span></button></section>{archiveGroups.map(group=><section className="archive-category" key={group.name} aria-label={group.name}><h2><button className="archive-category-toggle" onClick={()=>toggleGroup(group.name)} aria-expanded={groupOpen===group.name} aria-controls="archive-folders">{group.name}<span aria-hidden="true">{groupOpen===group.name?"−":"＋"}</span></button></h2>{group.items.map(index=><button key={index} className="real-project-entry" onClick={()=>open(index)}><img src={works[index].cover} alt={archiveTitles[index]} loading="lazy" decoding="async"/><span><b>{archiveTitles[index]}</b><br/>打开作品档案 ↗</span></button>)}</section>)}<div className="project-data"><p>*NAME: {preview?.name||'personal archive'}</p><p>*YEAR: {preview?.year||'2024—2026'}</p><p>*TYPE: {preview?.type||'selected works'}</p><p>*INFO: {preview?.desc||'每个文件夹是一份作品档案。悬停查看物料预览，点击进入自由工作台。'}</p><p className="muted">{preview?.real?preview.name:'18 件作品 / 5 个类别'}</p></div><div className="thumb-index">{works.map((w,i)=><button key={w.fileNumber} title={w.name} aria-label={`打开 ${w.name}`} className={i===hover?'chosen':''} onMouseEnter={()=>setHover(i)} onMouseLeave={()=>setHover(null)} onFocus={()=>setHover(i)} onBlur={()=>setHover(null)} onClick={()=>open(i)}><img src={w.cover} loading="lazy" decoding="async" alt="" style={{objectPosition:`${i%3*50}% 50%`}}/><small>{w.fileNumber}</small></button>)}</div><div className="side-controls"><span>{works.length} files<br/>悬停预览 / 点击进入</span></div></aside></div></>:selected===17?<CatProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===16?<SolarProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===0?<TaoProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===1?<AquaProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===2?<CastawayProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===3?<StitchingProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===4?<PredictionProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===5?<DuneProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===6?<IntergrowthProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===7?<SpiralProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===8?<DecodeProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===9?<LoneProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===10?<SignProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===11?<WinterProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===12?<LastLineProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===15?<MoonlinkProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===14?<RippleGlowProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===13?<ExperimentProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:<>
+ <aside className="research-sidebar"><div className="vertical-year">2024—2026</div><section className="archive-category" aria-label="最新作品"><h2>最新收录</h2><button className="real-project-entry" onClick={()=>open(18)}><img src={works[18].cover} alt="从黄河到白塔"/><span><b>从黄河到白塔</b><br/>景观设计<br/>打开作品档案 ↗</span></button></section>{archiveGroups.map(group=><section className="archive-category" key={group.name} aria-label={group.name}><h2><button className="archive-category-toggle" onClick={()=>toggleGroup(group.name)} aria-expanded={groupOpen===group.name} aria-controls="archive-folders">{group.name}<span aria-hidden="true">{groupOpen===group.name?"−":"＋"}</span></button></h2>{group.items.map(index=><button key={index} className="real-project-entry" onClick={()=>open(index)}><img src={works[index].cover} alt={archiveTitles[index]} loading="lazy" decoding="async"/><span><b>{archiveTitles[index]}</b><br/>打开作品档案 ↗</span></button>)}</section>)}<div className="project-data"><p>*NAME: {preview?.name||'personal archive'}</p><p>*YEAR: {preview?.year||'2024—2026'}</p><p>*TYPE: {preview?.type||'selected works'}</p><p>*INFO: {preview?.desc||'每个文件夹是一份作品档案。悬停查看物料预览，点击进入自由工作台。'}</p><p className="muted">{preview?.real?preview.name:String(works.length)+" 件作品 / "+archiveGroups.length+" 个类别"}</p></div><div className="thumb-index">{works.map((w,i)=><button key={w.fileNumber} title={w.name} aria-label={`打开 ${w.name}`} className={i===hover?'chosen':''} onMouseEnter={()=>setHover(i)} onMouseLeave={()=>setHover(null)} onFocus={()=>setHover(i)} onBlur={()=>setHover(null)} onClick={()=>open(i)}><img src={w.cover} loading="lazy" decoding="async" alt="" style={{objectPosition:`${i%3*50}% 50%`}}/><small>{w.fileNumber}</small></button>)}</div><div className="side-controls"><span>{works.length} files<br/>悬停预览 / 点击进入</span></div></aside></div></>:selected===18?<LanzhouProject onBack={back}/>:selected===17?<CatProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===16?<SolarProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===0?<TaoProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===1?<AquaProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===2?<CastawayProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===3?<StitchingProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===4?<PredictionProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===5?<DuneProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===6?<IntergrowthProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===7?<SpiralProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===8?<DecodeProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===9?<LoneProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===10?<SignProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===11?<WinterProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===12?<LastLineProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===15?<MoonlinkProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===14?<RippleGlowProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:selected===13?<ExperimentProject width={width} reset={reset} onReset={()=>setReset(v=>v+1)} onBack={back}/>:<>
  <header className="thin-nav"><a href="#" onClick={()=>setSelected(null)}>GG</a><span>theme</span><span>↗↗</span><span>keywords</span><span>↗↗</span><span>［{p.type}］</span><button onClick={()=>setReset(v=>v+1)}>恢复排列</button><a href="#">返回文件柜 ↗</a></header>
  <div className="research-layout"><section className="research-main"><div className="desk-labels"><span>PROJECT / {p.fileNumber}</span><span>PROCESS</span><span>MATERIALS</span></div><div className="desk"><div className="column-lines"/>
  <Paper id="01" title="项目简介" className="intro-paper" reset={reset} x={mobile?10:25} y={20} raise={()=>++z.current}><div className="paper-content"><span className="mono">{p.year} / DEMO PROJECT</span><h1>{p.en}</h1><p>{p.desc}</p><dl><dt>TYPE</dt><dd>{p.type}</dd><dt>YEAR</dt><dd>{p.year}</dd></dl></div></Paper>
@@ -470,4 +472,76 @@ function CatProject({reset,onReset,onBack}:{width:number,reset:number,onReset:()
  {category==='stack'?<CatStack open={key=>choose(key,true)}/>:isBook?<Booklet openFromStack={fromStack} key={`${category}-${reset}`} pages={bookSheets} pdf={`/cat-book/${category}.pdf`} title="猫的另一种形状" aspect={bookAspect} singleCover/>:<Paper key={`${category}-${page}`} id={`cat-${category}-${page}`} title={current.title} className="photo-print prediction-print" reset={reset} x={Math.max(12,(space.width-cardWidth)/2)} y={Math.max(10,(space.height-cardHeight)/2)} raise={()=>++z.current}><img src={current.src} alt={current.title} draggable={false}/><div className="image-caption"><a href={current.original} target="_blank" rel="noreferrer">查看原文件 ↗</a></div></Paper>}
  </div>{category==='intro'&&<aside className="cat-reader-description"><h2>从一只猫开始，观察与转译。</h2><p>{works[17].desc}</p><button onClick={()=>choose('main')}>阅读主书册 →</button></aside>}</div>
  <footer className="cat-reader-footer">{isBook?<button onClick={()=>choose('stack')}>← 返回套书封面</button>:category==='stack'?<span/>:<div><button disabled={page===0} onClick={()=>setPage(n=>n-1)}>← 上一页</button><span aria-live="polite">{page+1} / {items.length}</span><button disabled={page===items.length-1} onClick={()=>setPage(n=>n+1)}>下一页 →</button></div>}<nav aria-label="完整 PDF"><a href="/cat-book/main.pdf" target="_blank" rel="noreferrer">主书册 ↗</a><a href="/cat-book/grey.pdf" target="_blank" rel="noreferrer">灰色附册 ↗</a><a href="/cat-book/square.pdf" target="_blank" rel="noreferrer">方形册 ↗</a></nav></footer></div>
+}
+const riverBoards = [
+ ['黄河渡口与白塔山','从浮桥、铁桥到山门，老照片与剖面记录了两岸往来的路径。'],
+ ['古今空间对照','对照桥头、河岸、山脚与眺望点的变化，寻找步行路线中断的位置。'],
+ ['南京牛首山文化旅游区','沿着挡墙、林间平台和水面行走，观察场地怎样把一段历史带入游览过程。'],
+ ['奥克兰 Maungawhau Tihi','沿火山口边缘展开的步道，如何让人靠近遗址，同时保护敏感地表？'],
+ ['福州森林步道','坡道、折返与观景平台交替出现，行进的节奏也随视野开合而改变。'],
+ ['从黄河到白塔','穿过中山桥，在北岸读一段桥史，沿水边停留，再循着有遮蔽的山廊登高。抵达白塔下，回望来时的桥。'],
+ ['河岸、山坡与山顶','河岸平台、带顶步廊和山顶眺台，分别回应亲水、登高与回望三种体验。'],
+ ['北岸空间节点','将桥头展亭、滨水平台、山门与庭院落到同一张图上，梳理它们与现有道路的关系。'],
+ ['游线与景观剖面','沿剖面追踪步行者从河边到山上的视线，比较主路、滨水支路和庭院环线。'],
+ ['路径推演','把直达轴线、分散展亭与连续台地并置比较，选择沿坡串联、途中可以停留的路径。'],
+ ['总体平面','从黄河岸边到白塔，十八处节点串联滨水空间、历史入口、文化场地、山间庭院与山顶眺台。'],
+] as const;
+const riverSections = [['历史沿革',10],['案例研究',12],['设计愿景',15],['空间策略',16],['总体平面',20]] as const;
+
+function LanzhouProject({onBack}:{onBack:()=>void}){
+ const [page,setPage]=useState(15);
+ const [reset,setReset]=useState(0);
+ const stage=useRef<HTMLDivElement>(null);
+ const [space,measure]=useState({width:0,height:0});
+ const z=useRef(5);
+ const [title,caption]=riverBoards[page-10];
+ const src='/lanzhou/p'+page+'.png';
+ const change=(n:number)=>setPage(Math.max(10,Math.min(20,n)));
+ useEffect(()=>{
+  const element=stage.current!;
+  const fit=()=>measure({width:element.clientWidth,height:element.clientHeight});
+  fit();
+  const observer=new ResizeObserver(fit);
+  observer.observe(element);
+  function keys(e:KeyboardEvent){
+   if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('.image-inspector'))return;
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();
+    setPage(p=>Math.max(10,Math.min(20,p+(e.key==='ArrowLeft'?-1:1))));
+   }
+  }
+  window.addEventListener('keydown',keys);
+  return()=>{observer.disconnect();window.removeEventListener('keydown',keys)};
+ },[]);
+ useEffect(()=>{stage.current?.scrollTo(0,0)},[page,reset]);
+ const cardWidth=Math.max(100,Math.min(space.width-24,(space.height-80)*1191/842));
+ const cardHeight=cardWidth*842/1191+56;
+ return <div className="cat-fit-reader river-reader">
+  <header className="cat-reader-header"><button onClick={onBack}>← 文件柜</button>
+   <h1>从黄河到白塔 <small>LANZHOU / FROM THE YELLOW RIVER TO THE WHITE PAGODA</small></h1>
+   <button onClick={()=>setReset(n=>n+1)}>适应窗口 / 复位</button>
+  </header>
+  <nav className="cat-reader-tabs" aria-label="景观设计章节">
+   {riverSections.map(([name,start],i)=><button key={start} aria-pressed={page>=start&&page<(riverSections[i+1]?.[1]??21)} onClick={()=>change(start)}>{name}</button>)}
+  </nav>
+  <div className="river-body">
+   <div ref={stage} className="cat-reader-stage" style={{'--prediction-width':cardWidth+'px'} as React.CSSProperties}>
+    {space.width>0&&<Paper id={'P'+page} key={page} title={title} reset={reset} raise={()=>++z.current} className="prediction-print river-board" x={Math.max(8,(space.width-cardWidth)/2)} y={Math.max(8,(space.height-cardHeight)/2)}>
+     <img src={'/lanzhou/p'+page+'.jpg'} data-full={src} alt={'P'+page+' · '+title} width={1191} height={842} draggable={false}/>
+    </Paper>}
+   </div>
+   <aside className="river-info">
+    <div className="river-kicker">兰州 · 中山桥—白塔山<span>GIS 综合分析 / 景观设计</span></div>
+    <div aria-live="polite"><h2>{title}</h2><p>{caption}</p></div>
+    <nav aria-label="按展板页码跳转">{riverBoards.map(([name],i)=>
+     <button key={i} aria-label={'P'+(i+10)+' '+name} title={name} onClick={()=>change(i+10)} aria-current={page===i+10?'page':undefined}>{i+10}</button>)}
+    </nav>
+   </aside>
+  </div>
+  <footer className="cat-reader-footer">
+   <div><button disabled={page===10} onClick={()=>change(page-1)}>← 上一页</button><span>P{page} · {page-9}/11</span><button disabled={page===20} onClick={()=>change(page+1)}>下一页 →</button></div>
+   <small>拖动展板移动 · 拖动四角缩放 · 双击看大图</small>
+   <a href={src} target="_blank" rel="noreferrer">查看原图 ↗</a>
+  </footer>
+ </div>
 }

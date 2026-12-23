@@ -60,3 +60,35 @@ main{max-width:none;min-width:0}
 .cat-reader-stage .book-page:has(.split-page){padding:0}
 .cat-reader-stage .book-spread{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr)}
 .cat-reader-stage .book-spread.book-cover-only{grid-template-columns:1fr}
+/* Lanzhou landscape boards */
+.river-body{display:grid;grid-template-columns:minmax(0,1fr) clamp(212px,21vw,320px);gap:24px;flex:1;min-height:0}
+.river-reader .river-board{max-width:none;padding:0;border:1px solid #aaa;background:#fff}
+.river-reader .river-board img{width:100%;height:auto;display:block}
+.river-reader .river-board .dragbar{display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:4px;font-size:11px}
+.river-reader .river-board .paper-size-controls{display:flex;align-items:center;padding:0 4px}
+.river-info{overflow:auto;font-size:13px;line-height:1.85}
+.river-kicker span{display:block}
+.river-kicker{font-size:12px;border-bottom:1px solid #bbb;padding:0 0 14px}
+.river-info h2{font-size:clamp(19px,1.55vw,28px);font-weight:400;line-height:1.4;margin:20px 0 10px}
+.river-info nav{margin-top:24px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.river-info nav button{border:1px solid #bbb;min-height:34px}
+.river-info nav button[aria-current],.river-info nav button:hover{background:#111;color:#fff}
+.river-reader .cat-reader-footer small{color:#666;font-size:11px}
+@media(max-width:759px){
+ .river-reader .cat-reader-tabs{padding:6px 0}
+ .river-reader .cat-reader-tabs button{padding:6px;font-size:11px}
+ .river-reader .cat-reader-header{min-height:46px}
+ .river-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:8px}
+ .river-info{max-height:28dvh;line-height:1.55}
+ .river-kicker{padding-bottom:5px}
+ .river-info .river-kicker span{display:inline;margin-left:10px}
+ .river-info h2{font-size:16px;margin:5px 0}
+ .river-info nav{display:flex;margin-top:9px;gap:3px;overflow-x:auto}
+ .river-info nav button{min-width:27px;flex:1;min-height:30px}
+ .river-reader .cat-reader-footer{justify-content:space-between}
+ .river-reader .cat-reader-footer small{display:none}
+}
+@media(max-height:510px) and (max-width:759px){
+ .river-reader{overflow:auto}
+ .river-body{min-height:360px}
+}
