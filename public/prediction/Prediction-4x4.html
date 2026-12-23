@@ -1,0 +1,1020 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f4ee">
+<title>预言 · 4×4 磁流体点阵</title>
+<style>
+:root{color-scheme:light;--paper:#f7f6ef;--ink:#1b1b19;--signal:#b84c2d;--pad:clamp(22px,3.65vw,78px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px "PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#bath{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:manipulation}
+header,section,button,nav,.readout,#meter{display:flex;align-items:center}
+header{position:fixed;left:max(env(safe-area-inset-left),var(--pad));right:max(env(safe-area-inset-right),var(--pad));top:calc(env(safe-area-inset-top) + clamp(20px,5vh,64px));justify-content:space-between;pointer-events:none}
+h1{font:500 clamp(26px,2.46vw,46px)/1 "Songti SC","Noto Serif SC",STSong,SimSun,serif;letter-spacing:.19em;margin:0}
+.en{font:500 clamp(9px,.83vw,14px) Arial,sans-serif;letter-spacing:.28em;margin-left:14px}
+.readout{gap:12px;font-size:12px;letter-spacing:.13em;font-weight:400;color:#46453f}
+#source{color:#69685f}
+#source:after{content:"";display:inline-block;height:11px;width:1px;background:#adaba3;margin-left:13px;vertical-align:-1px}
+#source:empty{display:none}
+#meter{height:26px;gap:2px;margin-right:3px}
+#meter b{display:block;width:2px;border-radius:8px;background:#343530;will-change:transform;height:22px;transform:scaleY(.11)}
+.listening #meter b{background:var(--signal)}
+.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + clamp(21px,5.6vh,75px));width:max-content;max-width:100%}
+nav{border-radius:48px;padding:6px;background:rgba(249,248,243,.91);border:1px solid rgba(15,16,12,.12);box-shadow:0 6px 27px #211d140d,0 2px 6px #201d1406;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+button{cursor:pointer;gap:10px;border:0;height:44px;justify-content:center;background:transparent;color:#262622;padding:0 21px;border-radius:36px;font:inherit;font-size:13px;letter-spacing:1px;white-space:nowrap;transition:background .22s,transform .17s}
+button:hover{background:#00000009}button:active{transform:scale(.96)}button:focus-visible{outline:2px solid #ba593d;outline-offset:3px}button:disabled{opacity:.64}
+#mic{background:var(--ink);color:#fffef7;padding:0 23px}
+#mic:hover{background:#343531}
+#mic[aria-pressed=true]{background:#8d3725}
+#test{margin:0 3px}
+#full{width:45px;padding:0;margin-left:4px}
+.sep{height:17px;width:1px;background:#26251e29}
+#message{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(90vw,480px);color:var(--ink);background:#faf9f4ed;box-shadow:0 1px 8px #0001;border-radius:16px;font-size:12px;line-height:1.8;letter-spacing:.05em;text-align:center;padding:6px 16px}
+#message:empty{display:none}
+.icon{flex:none;width:18px;height:18px;position:relative;display:block}
+.icon:before,.icon:after{content:"";position:absolute;display:block}
+.mic{background:linear-gradient(currentColor,currentColor) no-repeat center bottom/1.5px 4px}
+.mic:before{border:1.5px solid;width:6px;height:9px;border-radius:6px;left:50%;transform:translateX(-50%);top:0}
+.mic:after{width:12px;height:6px;border:1.5px solid;border-top:0;border-radius:0 0 10px 10px;top:8px;left:50%;transform:translateX(-50%)}
+.listening .mic{background:none}
+.listening .mic:before{width:9px;height:9px;background:currentColor;border-radius:2px;top:3px}
+.listening .mic:after{display:none}
+.drops:before{background:currentColor;width:11px;height:11px;border-radius:50%;left:0;bottom:1px}
+.drops:after{background:currentColor;width:6px;height:6px;border-radius:50%;right:0;top:0;box-shadow:0 10px 0 -1px currentColor,-11px -1px 0 -2px currentColor}
+.expand:before,.expand:after{inset:1px;--line:linear-gradient(currentColor,currentColor);background:var(--line) top left,var(--line) top right,var(--line) bottom left,var(--line) bottom right;background-size:6px 1.5px;background-repeat:no-repeat}
+.expand:after{transform:rotate(90deg)}
+body.immersive header,body.immersive .dock,:fullscreen header,:fullscreen .dock{display:none}
+body.immersive,body.immersive *{cursor:none}
+@media(max-width:620px){
+  .en{display:block;margin:7px 0 0;font-size:8px;letter-spacing:.21em}
+  header section{display:block}
+  .readout{font-size:11px;gap:8px}
+  #meter{gap:1.5px}
+  #source:after{margin-left:9px}
+  .dock{bottom:calc(20px + env(safe-area-inset-bottom))}
+  button,#mic{font-size:12px;letter-spacing:.4px;padding:0 14px;height:42px;gap:8px}
+  #full{width:40px}
+  #mic{padding:0 17px}
+}
+@media(max-height:520px){header{top:14px}h1{font-size:24px}.dock{bottom:12px}button{height:38px}nav{padding:4px}}
+@media(max-width:340px){#meter{display:none}#mic,#test{padding:0 10px}#test{margin:0}nav{padding:4px}}
+</style>
+</head>
+<body>
+<canvas id="bath" aria-label="声音引起磁场变化，墨黑色流体在乳白色液体中聚散"></canvas>
+<header>
+  <section><h1>预言</h1><span class="en" lang="en">PREDICTION　4×4</span></section>
+  <div class="readout"><div id="meter" aria-hidden="true"></div><span id="source">无声演示</span><span id="state" role="status">浮起</span></div>
+</header>
+<div class="dock">
+  <div id="message" role="status"></div>
+  <nav aria-label="交互控制">
+    <button id="mic" aria-pressed="false" title="开启后对着麦克风说话，声音仅在本机分析"><i class="icon mic" aria-hidden="true"></i><span id="micText">开启麦克风</span></button>
+    <button id="test" title="用模拟声音重新生成，也可按住空格键再松开"><i class="icon drops" aria-hidden="true"></i>无声测试</button>
+    <span class="sep"></span>
+    <button id="full" title="全屏展示 · 按 Esc 或双击退出" aria-label="全屏展示"><i class="icon expand" aria-hidden="true"></i></button>
+  </nav>
+</div>
+<script>
+(()=>{
+
+'use strict';
+const TAU=Math.PI*2,{sin,cos,sqrt,exp,min,max,abs,floor}=Math;
+const clamp=(a,l=0,h=1)=>max(l,min(h,a)), smooth=x=>(x=clamp(x),x*x*(3-2*x));
+const dt=1/75, N=1840;
+function randomSource(seed){
+  return ()=>{seed=(seed+0x6d2b79f5)|0;let v=Math.imul(seed^seed>>>15,1|seed);
+    v^=v+Math.imul(v^v>>>7,61|v);return ((v^v>>>14)>>>0)/4294967296}
+}
+const fresh=()=>crypto.getRandomValues(new Uint32Array(1))[0];
+const buf=(n=N)=>new Float32Array(n);
+// The board is invariant across sizes. Only the chosen graph drives the field.
+const board=Array.from({length:16},(_,id)=>({id,x:id%4-1.5,y:floor(id/4)-1.5}));
+function weave(seed,history,flow){
+  const r=randomSource(seed),n=5+floor(r()*5);
+  const loop=r()<.52, fork=r()<.55, allowX=r()<.25;
+  const area=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+  const crossing=(a,b,c,d)=>area(a,b,c)*area(a,b,d)<0 && area(c,d,a)*area(c,d,b)<0;
+  const lengthGoal=7.7+.55*(n-5)+r()*1.3;
+  let chosen,high=-Infinity;
+  // Score a pool of random spanning trees. All n nodes must be connected.
+  for(let attempt=0;attempt<96;attempt++){
+    const cells=board.slice();
+    const first=flow.root;[cells[0],cells[first]]=[cells[first],cells[0]];
+    for(let i=1;i<n;i++){
+      const j=i+floor(r()*(16-i));[cells[i],cells[j]]=[cells[j],cells[i]]
+    }
+    const nodes=cells.slice(0,n),edges=[],options=[],degree=new Uint8Array(16);
+    const group=board.map(b=>b.id);
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+      const a=nodes[i],b=nodes[j],dx=a.x-b.x,dy=a.y-b.y,len=Math.hypot(dx,dy);
+      if(nodes.some(c=>c!==a&&c!==b&&area(a,b,c)===0&&
+        (c.x-a.x)*(c.x-b.x)+(c.y-a.y)*(c.y-b.y)<0))continue;
+      options.push({a,b,len,score:len*(.57+.91*r())+.39*r()})
+    }
+    options.sort((a,b)=>a.score-b.score);
+    let crossings=0,length=0,x=0,y=0,crowded=0;
+    function connect(e,strict){
+      let {a,b,len}=e,penalty=0,xc=0;
+      if(strict&&(degree[a.id]>=3||degree[b.id]>=3))return false;
+      for(const edge of edges){
+        const {a:c,b:d}=edge;
+        if(crossing(a,b,c,d))xc++;
+        const p=a===c||a===d?a:b===c||b===d?b:null;
+        if(p){
+          const m=p===a?b:a,l=p===c?d:c;
+          const dot=((m.x-p.x)*(l.x-p.x)+(m.y-p.y)*(l.y-p.y))/(len*edge.len);
+          if(dot>.72)penalty+=4*(dot-.72)+.28;
+        }
+      }
+      if(strict&&(xc+crossings>+allowX||penalty>1.05))return false;
+      const was=group[b.id],next=group[a.id];
+      for(let i=0;i<16;i++)if(group[i]===was)group[i]=next;
+      edges.push(e);degree[a.id]++;degree[b.id]++;
+      crossings+=xc;length+=len;crowded+=penalty;
+      x+=len*(a.x+b.x)*.5;y+=len*(a.y+b.y)*.5;
+      return true
+    }
+    for(const strict of [true,false])for(const e of options){
+      if(edges.length===n-1)break;
+      if(group[e.a.id]!==group[e.b.id])connect(e,strict)
+    }
+    if(loop){
+      const extra=options.filter(e=>!edges.includes(e)&&e.len<3.25);
+      extra.sort((a,b)=>(degree[a.a.id]+degree[a.b.id])-(degree[b.a.id]+degree[b.b.id])||a.score-b.score);
+      for(const e of extra)if(connect(e,true))break
+    }
+    const xx=nodes.map(p=>p.x),yy=nodes.map(p=>p.y),width=max(...xx)-min(...xx),height=max(...yy)-min(...yy);
+    const key=edges.map(e=>min(e.a.id,e.b.id)*16+max(e.a.id,e.b.id)).sort((a,b)=>a-b).join('.');
+    const forks=degree.filter(d=>d>2).length;
+    const alignment=edges.reduce((sum,e)=>sum+max(flow.toward(e.a,e.b),flow.toward(e.b,e.a)),0)/edges.length;
+    const supply=nodes.reduce((sum,b)=>sum+flow.cells[b.id].occupancy,0)/n;
+    let opening=-1;
+    for(const e of edges){
+      if(e.a.id===first)opening=max(opening,flow.toward(e.a,e.b));
+      if(e.b.id===first)opening=max(opening,flow.toward(e.b,e.a));
+    }
+    const score=2.9*supply+alignment+opening*1.65+.6*(degree[first]===1)+r()*2.25-.62*abs(length-lengthGoal)-1.24*(6-width-height)
+      -Math.hypot(x,y)*2.85/length-crowded*2.7-abs(forks-(fork?1:0))*1.18
+      -abs(crossings-Number(allowX))*.92-(degree.some(d=>d>3)?3:0)
+      -(loop&&edges.length<n?2:0)-(history.includes(key)?30:0);
+    if(score>high){high=score;chosen={nodes,edges,degree,key}}
+  }
+  history.push(chosen.key);if(history.length>16)history.shift();
+  return chosen
+}
+// Sample the moving liquid once the voice drops, just before the first pole is excited.
+// Smoothed momentum preserves the approach direction despite small collision impulses.
+function scanFlow(x,y,u,v,du,dv,W,H,seed){
+  const rand=randomSource(seed),gap=min(.714*W,.586*H)/3;
+  let peak=0;
+  const cells=board.map(p=>{
+    const X=W*.5+p.x*gap,Y=H*.466+p.y*gap;
+    let fill=0,incoming=0,dx=0,dy=0,near=Infinity;
+    for(let i=0;i<N;i++){
+      const a=x[i]-X,b=y[i]-Y,ss=a*a+b*b;
+      const U=.58*u[i]+.42*du[i],V=.58*v[i]+.42*dv[i];
+      const w=1/(1+ss/(.31*gap*gap))**2;
+      near=min(near,ss);fill+=w;dx+=w*U;dy+=w*V;
+      incoming+=1/(1+((a+.32*U)**2+(b+.32*V)**2)/(.31*gap*gap))**2
+    }
+    const amount=fill*.69+incoming*.31;
+    peak=max(peak,amount);
+    return {amount,near:sqrt(near)/gap,vx:dx/(.01+fill),vy:dy/(.01+fill)}
+  });
+  let root=0,high=-1e9;
+  for(const p of board){
+    const g=cells[p.id];
+    g.occupancy=g.amount/(.001+peak);
+    const rating=1.35*g.occupancy-.83*g.near+.23*rand();
+    if(rating>high){high=rating;root=p.id}
+  }
+  function toward(a,b){
+    const c=cells[a.id],dx=b.x-a.x,dy=b.y-a.y;
+    return (dx*c.vx+dy*c.vy)/((.01+Math.hypot(dx,dy))*(1.3+Math.hypot(c.vx,c.vy)))
+  }
+  return {cells,root,toward}
+}
+function route(graph,flow,seed){
+  const r=randomSource(seed),start=board[flow.root],order=[],open=graph.edges.slice();
+  const lit=new Set([start.id]);
+  let last=start;
+  while(open.length){
+    let best=-Infinity,index=-1,from,to;
+    for(let j=0;j<open.length;j++){
+      let {a,b,len}=open[j];
+      if(!lit.has(a.id)&&!lit.has(b.id))continue;
+      if(!lit.has(a.id)||b===last)[a,b]=[b,a];
+      const visit=lit.has(b.id);
+      const score=1.92*flow.toward(a,b)+1.31*flow.cells[b.id].occupancy+
+        (a===last?1.55:0)-len*.23+r()*.66-(visit?2.1:0);
+      if(score>best){best=score;index=j;from=a;to=b}
+    }
+    order.push({a:from,b:to,fresh:!lit.has(to.id)});
+    lit.add(to.id);last=to;open.splice(index,1)
+  }
+  return {...graph,start,order,chosen:[]}
+}
+function trace(seed,graph,W,H,sound){
+  const r=randomSource(seed),gap=min(W*.714,H*.586)/3,ox=W*.5,oy=H*.466;
+  const phase=TAU*r()+.56*sound.time;
+  const centers=[];
+  for(const p of graph.nodes){
+    const jitter=.053+.054*r();
+    centers[p.id]={x:ox+gap*(p.x+jitter*sin(phase+p.id*2.41)),
+      y:oy+gap*(p.y+jitter*cos(phase+p.id*1.47)),q:.78+.46*r()}
+  }
+  const origin=centers[graph.start.id],pieces=[],paths=[];
+  const ends=graph.nodes.filter(p=>graph.degree[p.id]===1&&p!==graph.start);
+  const bead=ends.length&&r()<.68?ends[floor(r()*ends.length)]:null;
+  let total=0,mass=0;
+  for(const e of graph.order){
+    const a=centers[e.a.id],b=centers[e.b.id],vx=b.x-a.x,vy=b.y-a.y;
+    const size=Math.hypot(vx,vy),swing=(r()-.5)*(.28+.19*sound.tone);
+    const lift=(r()-.5)*(.079+.078*sound.color),spin=TAU*r()+sound.rhythm;
+    const n=max(9,Math.ceil(size/1.42)),thick=.8+r()*.36;
+    const path={start:total,first:pieces.length,from:e.a.id,to:e.b.id,fresh:e.fresh};
+    let X=a.x,Y=a.y;
+    for(let i=1;i<=n;i++){
+      const t=i/n,curl=sin(Math.PI*t)*(swing+lift*sin(TAU*t+spin));
+      const x=a.x+vx*t-vy*curl,y=a.y+vy*t+vx*curl;
+      const len=Math.hypot(x-X,y-Y),along=(1-t)*a.q+t*b.q;
+      const taper=e.b===bead?1-.9*smooth((t-.38)/.42):1;
+      const q=len*thick*along*taper*max(.45,1+(.34+.18*sound.volume)*sin(TAU*t+spin)+.12*cos(2*TAU*t+phase));
+      pieces.push({x:(x+X)/2,y:(y+Y)/2,q,d:total+len*.5,tx:(x-X)/len,ty:(y-Y)/len});
+      mass+=q;total+=len;X=x;Y=y
+    }
+    if(e.b===bead){
+      const tip=pieces[pieces.length-1];tip.q+=12;mass+=12
+    }
+    path.end=total;path.length=total-path.start;
+    path.samples=pieces.slice(path.first);
+    for(const p of path.samples)p.d-=path.start;
+    paths.push(path)
+  }
+  for(const p of pieces)p.q*=N/mass;
+  const guide=1.18+.27*r(),grow=clamp(4.53+.72*(total/gap-6)+.27*r(),4.7,6.86);
+  return {origin,paths,pieces,total,guide,grow,settle:1.68+.21*r(),gap,chosen:graph.chosen}
+}
+
+// Progressive magnetic field. Only the wetted length of the stroke is integrated.
+// All terms below are accelerations. The renderer only ever sees the same particles.
+function induction(layout,W,H){
+  const {origin,pieces,paths,total,guide,grow,settle,gap}=layout;
+  const cell=2.51,cols=Math.ceil(W/cell)+2,rows=Math.ceil(H/cell)+2,n=cols*rows;
+  const px=buf(n),py=buf(n),mass=buf(n),fx=buf(n),fy=buf(n),used=new Int32Array(n);
+  const m=pieces.length,tx=buf(m),ty=buf(m),q=buf(m),d=buf(m),strength=buf(m),need=buf(m);
+  // Choose among reachable branches only as the preceding one finishes.
+  // Committed sections survive a resize. No other arm exerts any force yet.
+  const reached=new Set([paths[0].from]),chosen=layout.chosen;
+  let selected=0,tip=0,written=0;
+  function extend(x,y,u,v){
+    let pick=selected,high=-Infinity;
+    if(selected<chosen.length){
+      pick=paths.findIndex(p=>p.from*16+p.to===chosen[selected])
+    }else{
+      for(let j=selected;j<paths.length;j++){
+        const arm=paths[j];
+        if(!reached.has(arm.from)||(!arm.fresh&&selected<paths.length-1))continue;
+        const p=arm.samples[0];
+        let supply=0,mx=0,my=0;
+        for(let i=0;i<N;i++){
+          const dx=x[i]-p.x,dy=y[i]-p.y;
+          const value=1/(1+(dx*dx+dy*dy)/(.19*gap*gap))**2;
+          supply+=value;mx+=value*u[i];my+=value*v[i]
+        }
+        const align=(mx*p.tx+my*p.ty)/(1+1.4*supply+Math.hypot(mx,my));
+        const score=align*1.75+1.4*supply/(supply+60)-.23*(j-selected)+
+          (selected&&arm.from===paths[selected-1].to?.68:0);
+        if(score>high){high=score;pick=j}
+      }
+      chosen.push(paths[pick].from*16+paths[pick].to)
+    }
+    const arm=paths.splice(pick,1)[0];paths.splice(selected++,0,arm);
+    arm.start=tip;arm.first=written;
+    for(const p of arm.samples){
+      const i=written++;pieces[i]=p;tx[i]=p.x;ty[i]=p.y;q[i]=p.q;d[i]=tip+p.d
+    }
+    tip+=arm.length;arm.end=tip;reached.add(arm.to)
+  }
+  const stride=2*cols+1,lookup=buf(stride*(2*rows+1));
+  for(let j=-rows;j<=rows;j++)for(let i=-cols;i<=cols;i++){
+    lookup[(j+rows)*stride+i+cols]=1/(18+(i*i+j*j)*cell*cell)
+  }
+  const index=new Int32Array(n),offset=rows*stride+cols;
+  for(let k=0;k<n;k++){
+    px[k]=k%cols*cell;py[k]=floor(k/cols)*cell;index[k]=floor(k/cols)*stride+k%cols
+  }
+  let activated=1,front=0,phase='guide',lastCoil=0,lag=0;
+  function feedback(x,y,elapsed,u,v){
+    const t=clamp((elapsed-guide)/grow),done=elapsed-guide-grow;
+    phase=t<=0?'guide':t<1?'grow':done<settle?'settle':'hold';
+    const aim=total*(t-.30*sin(TAU*t)/TAU);
+    // Let a depleted tip wait for incoming liquid, then recover gradually.
+    if(t>0&&t<1&&lastCoil){
+      const j=lastCoil-1;
+      let nearby=0;
+      for(let i=0;i<N;i++){
+        const a=x[i]-tx[j],b=y[i]-ty[j];
+        nearby+=max(0,1-(a*a+b*b)/64)
+      }
+      lag+=(min(6,gap*.26)*clamp(1-nearby/33)-lag)*.14
+    }
+    front=max(front,aim-lag*(1-smooth((t-.78)/.22)));
+    while(selected<paths.length&&front>tip)extend(x,y,u,v);
+    const tail=front+clamp(done/.43)*9;
+    activated=1;
+    for(let j=0;j<selected;j++)if(paths[j].fresh&&front>=paths[j].end-.001)activated++;
+    mass.fill(0);fx.fill(0);fy.fill(0);
+    for(let i=0;i<N;i++){
+      const a=x[i]/cell,b=y[i]/cell,l=floor(a),h=floor(b),f=a-l,r=b-h,k=l+h*cols;
+      mass[k]+=(1-f)*(1-r);mass[k+1]+=f*(1-r);mass[k+cols]+=(1-f)*r;mass[k+cols+1]+=f*r;
+    }
+    let count=0;
+    for(let k=0;k<n;k++)if(mass[k]>.0001)used[count++]=k;
+    const init=smooth((elapsed-guide)/1.14);
+    let totalQ=0,live=0;
+    for(let i=0;i<written && d[i]<tail;i++){
+      const behind=tail-d[i],on=smooth(behind/6.2);
+      const surge=1+1.8*exp(-((behind-6)**2)/57)*(1-smooth(done/.42));
+      strength[i]=q[i]*on*surge;
+      totalQ+=strength[i];live++
+    }
+    lastCoil=live;
+    const scale=init*(.35+.65*smooth(t/.68))*N/max(170,totalQ);
+    const fade=smooth((elapsed-guide-.5)/1.6);
+    const spread=7+53*(1-smooth(t/.62));
+    // Weak spans of the already traversed stroke keep drawing a small supply.
+    for(let j=0;j<live;j++){
+      const cx=Math.round(tx[j]/cell),cy=Math.round(ty[j]/cell);
+      let amount=0;
+      for(let b=cy-2;b<=cy+2;b++)for(let a=cx-2;a<=cx+2;a++){
+        const k=b*cols+a;
+        amount+=mass[k]*max(0,1-((px[k]-tx[j])**2+(py[k]-ty[j])**2)/32)
+      }
+      need[j]=fade*clamp((q[j]*2.7-amount)/(q[j]*3+5));
+    }
+    const start=smooth(elapsed/guide);
+    const lane=init*(.48+.52*smooth(t/.75));
+    const breathe=smooth(done/settle);
+    const rootPull=(1-init)*(3.2+3.8*start);
+    const polePressure=totalQ*scale/N;
+    for(let z=0;z<count;z++){
+      const k=used[z],X=px[k],Y=py[k],base=offset-index[k];
+      let ax=0,ay=0,best=1e9,closest=-1;
+      for(let j=0;j<live;j++){
+        const u=tx[j]-X,v=ty[j]-Y,dd=u*u+v*v;
+        const a=strength[j]/(dd+spread)*(1+need[j]*.79/(1+dd/148));
+        ax+=a*u;ay+=a*v;
+        if(dd<best&&d[j]<tail-2.5){best=dd;closest=j}
+      }
+      let pressureX=0,pressureY=0;
+      if(polePressure>0)for(let i=0;i<count;i++){
+        const l=used[i],p=mass[l]*lookup[base+index[l]];
+        pressureX+=(px[l]-X)*p;pressureY+=(py[l]-Y)*p
+      }
+      ax=(ax*scale-pressureX*polePressure)*18.6;
+      ay=(ay*scale-pressureY*polePressure)*18.6;
+      const near=1/sqrt(1+((origin.x-X)**2+(origin.y-Y)**2)/2800);
+      ax+=(origin.x-X)*rootPull*near;
+      ay+=(origin.y-Y)*rootPull*near;
+      if(closest>=0){
+        const pull=lane*(10+smooth((sqrt(best)-4)/6)*15);
+        ax+=(tx[closest]-X)*pull;ay+=(ty[closest]-Y)*pull;
+        const p=pieces[closest],wake=tail-d[closest];
+        const feed=init*(1-smooth(done/.4))*175*exp(-best/125-wake*wake/680);
+        ax+=p.tx*feed;ay+=p.ty*feed
+      }
+      ax+=breathe*(30*sin(.117*Y+elapsed*.78)+13*cos(.21*X-elapsed*.58));
+      ay+=breathe*(30*cos(.093*X-elapsed*.64)-12*sin(.17*Y+elapsed*.94));
+      const cap=238+init*348;
+      const limit=1/sqrt(1+(ax*ax+ay*ay)/(cap*cap));
+      fx[k]=ax*limit;fy[k]=ay*limit
+    }
+  }
+  return {feedback,layout,get active(){return activated},get phase(){return phase},
+    get front(){return front},get live(){return lastCoil},
+    apply(x,y,ax,ay,strength){
+      const a=x/cell,b=y/cell,l=floor(a),h=floor(b),f=a-l,q=b-h,k=l+h*cols;
+      const p=(1-f)*(1-q),r=f*(1-q),s=(1-f)*q,z=f*q;
+      ax[0]=(fx[k]*p+fx[k+1]*r+fx[k+cols]*s+fx[k+cols+1]*z)*strength;
+      ay[0]=(fy[k]*p+fy[k+1]*r+fy[k+cols]*s+fy[k+cols+1]*z)*strength;
+    }}
+}
+
+function tank(ratio,seed=fresh()){
+  const rnd=randomSource(seed);
+  let fieldKey,graph,coil,arrival=-1,signature=null,previous=[],audioAge=0,energy=0,attack=0,low=0,hue=0,bright=0;
+  const responseX=buf(1),responseY=buf(1),flowX=buf(),flowY=buf();
+  function form(){
+    if(arrival>=0)return;
+    const gain=1/(.16+audioAge);
+    signature={tone:(hue+tone*.16)*gain,color:(bright+timbre*.16)*gain,low:(low+bass*.16)*gain,
+      time:audioAge,volume:energy*gain,rhythm:attack*gain};
+    const flow=scanFlow(x,y,u,v,flowX,flowY,W,H,fieldKey^0x574d29b7);
+    graph=route(weave(fieldKey^0x75162904,previous,flow),flow,fieldKey^0x254ac031);
+    arrival=0;
+    coil=induction(trace(fieldKey,graph,W,H,signature),W,H);
+  }
+  let W,H,nx,ny,first,sx,sy,ox,oy,rx,ry,magX,magY,cell;
+  const x=buf(),y=buf(),u=buf(),v=buf(),lx=buf(),ly=buf(),du=buf(),dv=buf(),next=new Int32Array(N);
+  let poles=[],waves=[],clock=0,age=0,drift=0,weight=0,goal=0,drive=0,accent=0,
+      tone=.3,timbre=.3,bass=.4,tilt=0,thick=0,noiseTime=0,drag=4,calm=0,spread=0;
+  function resize(r){
+    const w=W,h=H;
+    W=sqrt(19800*clamp(r,.33,3.7));H=19800/W;
+    if(w)for(let i=0;i<N;i++){x[i]*=W/w;y[i]*=H/h;u[i]*=W/w;v[i]*=H/h}
+    nx=Math.ceil(W/2)+3;ny=Math.ceil(H/2)+3;first=new Int32Array(nx*ny);
+    cell=1.8;sx=Math.ceil(W/cell)+2;sy=Math.ceil(H/cell)+2;
+    magX=buf(sx*sy);magY=buf(sx*sy);
+    rx=W*(r<1?.395:.373);ry=H*(r<1?.305:.35);ox=W*.5;oy=H*(r<1?.469:.477);
+    if(coil){coil=induction(trace(fieldKey,graph,W,H,signature),W,H);coil.feedback(x,y,arrival,u,v)}
+  }
+  resize(ratio);
+  let cols=floor((W-1)/1.01);
+  for(let i=0;i<N;i++){
+    x[i]=.64+(i%cols)*1.01+.46*(floor(i/cols)%2)+.06*rnd();
+    y[i]=H-.47-floor(i/cols)*.884-.08*rnd();
+    if(i>N-20){x[i]=W*(.07+.86*rnd());y[i]=H*(.44+.34*rnd())}
+  }
+  function excite(key=fresh()){
+    fieldKey=key^0x9536b24d;
+    graph=null;
+    arrival=-1;coil=null;signature=null;audioAge=0;energy=attack=low=hue=bright=0;
+    const r=randomSource(key);
+    poles=[];waves=[];age=0;drift=0;goal=1;calm=0;spread=0;
+    const stretch=.8+.55*r(), n=5+floor(5*r());
+    tilt=(r()-.5)*.6;thick=.8+.5*r();
+    for(let j=0;j<n;j++){
+      const angle=TAU*r(),rad=sqrt(r())*.89;
+      poles.push({x:cos(angle)*rad,y:sin(angle)*rad,a:r()*TAU,w:4+11*r(),l:8+19*r(),phase:TAU*r(),
+        force:(53+146*r())*(j<n*.63||r()>.65?1:-.83),speed:.38+1.14*r()});
+    }
+    const length=stretch*(26+r()*22);
+    for(let j=0;j<10;j++){
+      const a=r()*TAU,k=TAU/(length*(j<6?.62+.82*r():.24+.29*r()));
+      waves.push({dx:cos(a)*k,dy:sin(a)*k,k,phase:r()*TAU,speed:(r()-.5)*2.2,amp:j<6?.36:.165});
+    }
+  }
+  function field(){
+    // Spatially coherent field: interference gradient and moving anisotropic poles.
+    // Sample on a coarse lattice, then bilinearly sample forces at the fluid positions.
+    let cx=0,cy=0;
+    for(let i=0;i<N;i++){cx+=x[i];cy+=y[i]}cx/=N;cy/=N;
+    let dispersion=0;
+    for(let i=0;i<N;i++)dispersion+=((x[i]-cx)/rx)**2+((y[i]-cy)/ry)**2;
+    // Demagnetization feedback opposes excessive local concentration.
+    spread+=(clamp((.35-dispersion/N)*5.1)-spread)*.058;
+    const lift=smooth((age-.22)/1.18),t=drift, motion=.95*drive+.45*accent, slow=noiseTime;
+    const ps=poles.map((p,j)=>{
+      const q=p.phase+t*p.speed+slow*.6, a=p.a+.54*sin(q)+tilt+tone*.87;
+      return {x:ox+rx*(p.x+.18*sin(q*.87)),y:oy+ry*(p.y+.22*cos(q)),
+       ca:cos(a),sa:sin(a),w:1/(p.w*(1.03+.3*bass)),l:1/p.l,
+       f:p.force*(.74+.37*cos(q+j)+.51*motion+((j%2)?tone:bass)*.56)}
+    });
+    const cs=cos(tilt),ss=sin(tilt);
+    for(let row=0;row<sy;row++){
+      let Y=row*cell-oy;
+      for(let col=0;col<sx;col++){
+        const X=col*cell-ox,k=row*sx+col;
+        const ax=(X*cs+Y*ss)/rx,ay=(Y*cs-X*ss)/ry;
+        const r2=ax*ax+ay*ay, wall=max(0,r2-.79);
+        let fx=-X*(.18+min(6,wall*3.7)),fy=-Y*(.39+min(9,wall*6.1));
+        let b=0,dbx=0,dby=0;
+        for(let j=0;j<waves.length;j++){
+          const w=waves[j],p=w.dx*X+w.dy*Y+w.phase+t*w.speed+slow*(.23+j*.03);
+          const strength=w.amp*(j<6?1:.72+timbre);
+          b+=sin(p)*strength;
+          const z=cos(p)*strength;
+          dbx+=z*w.dx;dby+=z*w.dy;
+        }
+        const gain=-thick*(1990+motion*410)*b/(.33+b*b);
+        const scale=1/sqrt(1+(dbx*dbx+dby*dby)*gain*gain/365000);
+        const ripples=.5*slow+t*.73;
+        const spur=sin(.74*X+.26*Y+ripples)+sin(.58*Y-.37*X-ripples*1.57);
+        const microscale=(12+18*timbre)*spur;
+        fx+=microscale*cos(.74*X+.26*Y+ripples);
+        fy+=microscale*cos(.58*Y-.37*X-ripples*1.57);
+        fx+=scale*gain*dbx;fy+=scale*gain*dby;
+        for(let j=0;j<ps.length;j++){
+          const p=ps[j],dx=col*cell-p.x,dy=row*cell-p.y;
+          const a=(dx*p.ca+dy*p.sa)*p.w,h=(dy*p.ca-dx*p.sa)*p.l;
+          const d=1+a*a+h*h,f=-p.f*2.65/(d*d);
+          fx+=f*(a*p.ca-h*p.sa*.62);
+          fy+=f*(a*p.sa+h*p.ca*.62);
+        }
+        fx+=motion*83*sin(Y*.094+t*2.9);
+        fy-=motion*(74+95*accent)*cos(X*.12-t);
+        
+        const up=clamp((Y/ry+.55)*.9), start=(1-lift)*up;
+        const headroom=clamp(ay*ay-.64,0,1.6);
+        const outward=spread*lift*4.7;
+        magX[k]=fx*(1-.55*start)-X*(1-lift)*.75
+              +outward*(X+ox-cx)-X*max(0,(X/rx)**2-.82)*9;
+        magY[k]=fy*(1-.69*start)-start*(2.55*H+74*cos(X*.2+slow))
+          -Y*headroom*4.6+outward*(Y+oy-cy);
+      }
+    }
+  }
+  function step(signal,holding=false){
+    calm+=((holding?1:0)-calm)*(holding?.026:.135);
+    clock++;age+=dt;
+    const vocal=signal&&signal.vol>0;
+    drive+=((vocal?signal.vol:0)-drive)*.105;
+    accent=max(accent*.936,vocal?signal.beat:0);
+    if(vocal){
+      audioAge+=dt;energy+=signal.vol*dt;attack+=signal.beat*dt;low+=signal.low*dt;hue+=signal.tone*dt;bright+=signal.color*dt;
+      bass+=(signal.low-bass)*.045; tone+=(signal.tone-tone)*.047;
+      timbre+=(signal.color-timbre)*.041;
+    }
+    drift+=dt*(1.5*drive+.45*accent+.3*exp(-age*.54));
+    noiseTime+=dt*(.081+.09*drive-.04*calm);
+    weight+=(goal-weight)*(goal>.1?.045:.016);
+    if(weight<.001&&!goal)weight=0;
+    if(!goal&&weight<.1)coil=null;
+    if(weight&&(clock%(coil&&arrival>1.4?12:4)===1||age<=dt))field();
+    drag=exp(-dt*(3.8+weight*(2.8-2.65*drive+15*calm)));
+    const pulse=clock*dt;
+    const order=coil?smooth(arrival/.84):0;
+    if(coil){
+      if(arrival===0||clock%(calm>.8?3:2)===0)coil.feedback(x,y,arrival,u,v);
+      arrival+=dt;
+      drag=exp(-dt*(3.8+weight*(2.8-2.65*drive+order*(2.25+calm*9))));
+    }
+    const g=126*(1-weight)*max(1,H/108);
+    const peel=goal?0:4*weight*(1-weight);
+    for(let i=0;i<N;i++){
+      const X=lx[i]=x[i],Y=ly[i]=y[i];
+      let ax=0,ay=g*(1-.51*smooth((Y/H-.82)/.18));
+      if(weight){
+        const a=X/cell,b=Y/cell,l=floor(a),h=floor(b),f=a-l,q=b-h,k=l+h*sx;
+        const p=(1-f)*(1-q),r=f*(1-q),s=(1-f)*q,z=f*q;
+        ax=weight*(magX[k]*p+magX[k+1]*r+magX[k+sx]*s+magX[k+sx+1]*z);
+        ay+=weight*(magY[k]*p+magY[k+1]*r+magY[k+sx]*s+magY[k+sx+1]*z);
+      }
+      if(coil&&order){
+        const power=weight*order*(goal?1:weight*weight);
+        coil.apply(X,Y,responseX,responseY,power);
+        const keep=1-.95*order;
+        ax=ax*keep+responseX[0];
+        ay=(ay-g)*keep+g+responseY[0];
+      }
+      // The remaining field releases unevenly. Narrow necks drain first.
+      if(peel>0){
+        const loss=.54+.34*sin(.137*X+tilt*6)+.21*cos(.21*X+.072*Y+drift);
+        ax+=peel*30*sin(.129*Y+.035*X+tilt);
+        ay+=peel*(178*loss-54)*max(1,H/130);
+      }
+      if(weight<.99){
+        const a=sin(X*.095+pulse*.42)+.4*cos(.23*X-pulse*.56);
+        ax+=(1-weight)*(a*5-1.5);
+        ay+=(1-weight)*(13*a+5*sin(.4*X+pulse));
+        if(i>N-20&&Y<H*.81)ay-=g*(1-.124*(Y/H-.63)+.053*sin(.71*pulse+i));
+      }
+      u[i]=(u[i]+dt*ax)*drag;v[i]=(v[i]+dt*ay)*drag;
+      x[i]=clamp(X+dt*u[i],.48,W-.48);y[i]=clamp(Y+dt*v[i],.48,H-.48);
+    }
+    // Two position-based relaxation passes. Short-range compression, cohesion
+    // and symmetric viscosity impulses; no identity or assigned destination.
+    for(let iter=0;iter<2;iter++){
+      first.fill(-1);du.fill(0);dv.fill(0);
+      for(let i=0;i<N;i++){
+        const X=x[i],Y=y[i],k=(floor(Y*.5)+1)*nx+floor(X*.5)+1;
+        let px=0,py=0;
+        for(let a=k-nx;a<=k+nx;a+=nx)for(let b=a-1;b<=a+1;b++)
+        for(let j=first[b];j!==-1;j=next[j]){
+          const dx=X-x[j],dy=Y-y[j],dd=dx*dx+dy*dy;
+          if(dd>=4||dd<1e-10)continue;
+          const d=sqrt(dd),q=2-d;
+          const coeff=(d<1 ? .32*(1-d) : -(.0052+.0054*order)*q*(d-1))/d;
+          const visc=iter===0?(.062+.015*calm)*dt*min(1,q):0;
+          const cx=dx*coeff+(u[j]-u[i])*visc,cy=dy*coeff+(v[j]-v[i])*visc;
+          px+=cx;py+=cy;du[j]-=cx;dv[j]-=cy;
+        }
+        du[i]+=px;dv[i]+=py;next[i]=first[k];first[k]=i;
+      }
+      for(let i=0;i<N;i++){
+        x[i]=clamp(x[i]+du[i],.46,W-.46);y[i]=clamp(y[i]+dv[i],.46,H-.46);
+      }
+    }
+    for(let i=0;i<N;i++){
+      u[i]=clamp((x[i]-lx[i])/dt,-94,94);v[i]=clamp((y[i]-ly[i])/dt,-94,94);
+      const pace=signal?.vol>0?.042:.009;
+      flowX[i]+=(u[i]-flowX[i])*pace;flowY[i]+=(v[i]-flowY[i])*pace
+    }
+  }
+  return {x,y,get W(){return W},get H(){return H},step,excite,form,resize,get active(){return coil?.active||0},get phase(){return coil?.phase},release(){goal=0}};
+}
+
+function paintGL(canvas,sim){
+  const g=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:'high-performance'});
+  if(!g)throw Error('WebGL unavailable');
+  function program(vs,fs){
+    const p=g.createProgram();
+    for(const [type,src] of [[g.VERTEX_SHADER,vs],[g.FRAGMENT_SHADER,fs]]){
+      const s=g.createShader(type);g.shaderSource(s,src);g.compileShader(s);
+      if(!g.getShaderParameter(s,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(s));
+      g.attachShader(p,s);g.deleteShader(s)
+    }
+    g.bindAttribLocation(p,0,'xy');g.linkProgram(p);
+    if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));
+    return p
+  }
+  const deposit=program(`
+    attribute vec2 xy;
+    uniform vec2 box;
+    uniform float span;
+    void main(){
+      gl_Position=vec4((xy/box*2.-1.)*vec2(1.,-1.),0.,1.);
+      gl_PointSize=span;
+    }`,`
+    precision highp float;
+    void main(){
+      vec2 p=(gl_PointCoord-.5)*14.;
+      vec4 k=max(vec4(0.),1.-dot(p,p)/vec4(6.35,21.16,49.,2.15));
+      gl_FragColor=k*k*k*vec4(.163,.051,.024,.94);
+    }`);
+  const shade=program(`
+    attribute vec2 xy;
+    varying vec2 uv;
+    void main(){uv=xy*.5+.5;gl_Position=vec4(xy,0.,1.);}
+    `,`
+    precision highp float;
+    varying vec2 uv;
+    uniform sampler2D density;
+    uniform vec2 unit;
+    
+    uniform float aa;
+    vec4 tap(vec2 p){return texture2D(density,uv+p*unit);}
+    float sq(float x){return x*x;}
+    float spot(float x,float w){return exp(-sq(x/w));}
+    float grain(vec2 p){
+      vec3 p3=fract(vec3(p.xyx)*.1031);
+      p3+=dot(p3,p3.yzx+33.33);
+      return fract((p3.x+p3.y)*p3.z)-.5;
+    }
+    void main(){
+      vec4 f=tap(vec2(0.));
+      float iso=max(f.r,.64*f.r+.246*f.a);
+      float liquid=smoothstep(.303-aa,.303+aa,iso);
+      vec2 q=uv-.5;
+      float light=1.-dot(q,q)*.068+.011*q.y;
+      vec3 milk=vec3(.974,.971,.949)*light;
+      float shadow=tap(vec2(-.46,1.25)).b;
+      milk*=1.-.19*shadow-.11*f.g;
+      float grit=grain(gl_FragCoord.xy);
+      if(iso<.303-aa){gl_FragColor=vec4(milk+grit*.012,1.);return;}
+      vec2 slope=vec2(.0);
+      vec3 w=vec3(.51,.31,.18);
+      slope.x=dot((tap(vec2(-.51,0))-tap(vec2(.51,0))).rgb,w);
+      slope.y=dot((tap(vec2(0,-.51))-tap(vec2(0,.51))).rgb,w);
+      vec2 wide=vec2(tap(vec2(-1.2,0)).b-tap(vec2(1.2,0)).b,
+                     tap(vec2(0,-1.2)).b-tap(vec2(0,1.2)).b);
+      float t=clamp((iso-.29)*1.24+.42*(f.g-.28),.0,1.);
+      vec2 nxy=slope*1.47+wide*.18;
+      vec3 normal=normalize(vec3(nxy,max(.09,.045+t*.84)));
+      vec3 refl=reflect(vec3(0.,0.,-1.),normal);
+      float fresnel=pow(1.-normal.z,3.);
+      float rim=smoothstep(.342,.505,iso)*smoothstep(.10,.28,length(nxy));
+      float ceiling=spot(refl.y-.76+.075*refl.x,.18)*smoothstep(-.23,.64,refl.z);
+      float strip=spot(refl.y-.865+.088*refl.x,.042)*smoothstep(.03,.38,refl.z);
+      float window=spot(refl.x+.86,.084)*smoothstep(-.5,.46,refl.y)*smoothstep(-.22,.45,refl.z);
+      float bounce=spot(refl.y+.87,.078)*smoothstep(-.22,.36,refl.z);
+      vec3 oil=mix(vec3(.019,.019,.022),vec3(.052,.056,.063),smoothstep(.1,1.,f.b));
+      oil*=.83+.23*normal.y+.08*q.y;
+      oil+=vec3(.93,.966,1.)*(.138*ceiling+.312*strip+.211*window+.069*bounce)*rim
+       *(.64+.35*cos(refl.x*4.8+uv.x*9.2+uv.y*8.7));
+      float glint=spot(length(refl.xy-vec2(-.47,.77)),.102)*smoothstep(.2,.32,refl.z);
+      oil+=rim*(glint*.45+.28*spot(length(refl.xy-vec2(.7,.34)),.09)*smoothstep(.16,.5,refl.z));
+      oil+=vec3(1.,.96,.88)*fresnel*.072;
+      oil+=vec3(.02,.024,.032)*wide.y;
+      oil+=vec3(.011,.014,.016)*spot(t-.48,.21)*rim;
+      vec2 bend=normal.xy*unit*.35;
+      vec3 edge=milk*(1.-.4*texture2D(density,uv-bend).g);
+      gl_FragColor=vec4(mix(edge,oil,liquid)+grit*(.012-.005*liquid),1.);
+    }`);
+  const position=g.createBuffer(),plane=g.createBuffer(),tex=g.createTexture(),fbo=g.createFramebuffer();
+  const particles=buf(2*N);
+  g.bindBuffer(g.ARRAY_BUFFER,plane);
+  g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
+  g.bindTexture(g.TEXTURE_2D,tex);
+  for(const a of [g.TEXTURE_MAG_FILTER,g.TEXTURE_MIN_FILTER])g.texParameteri(g.TEXTURE_2D,a,g.LINEAR);
+  for(const a of [g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,a,g.CLAMP_TO_EDGE);
+  g.bindFramebuffer(g.FRAMEBUFFER,fbo);
+  g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,tex,0);
+  g.enableVertexAttribArray(0);g.disable(g.DEPTH_TEST);g.disable(g.DITHER);
+  g.blendFunc(g.ONE,g.ONE);g.clearColor(0,0,0,0);
+  let fw,fh;
+  function resize(){
+    const scale=min(2,window.devicePixelRatio||1,sqrt(3550000/(innerWidth*innerHeight)));
+    canvas.width=Math.round(innerWidth*scale);canvas.height=Math.round(innerHeight*scale);
+    const quality=clamp(canvas.width/sim.W,4,7);
+    fw=Math.round(sim.W*quality);fh=Math.round(sim.H*quality);
+    g.bindTexture(g.TEXTURE_2D,tex);
+    g.texImage2D(g.TEXTURE_2D,0,g.RGBA,fw,fh,0,g.RGBA,g.UNSIGNED_BYTE,null);
+    g.useProgram(deposit);
+    g.uniform2f(g.getUniformLocation(deposit,'box'),sim.W,sim.H);
+    g.uniform1f(g.getUniformLocation(deposit,'span'),quality*14);
+    g.useProgram(shade);
+    g.uniform2f(g.getUniformLocation(shade,'unit'),1/sim.W,1/sim.H);
+    g.uniform1f(g.getUniformLocation(shade,'aa'),clamp(.255*sim.W/canvas.width,.012,.09));
+  }
+  function draw(){
+    for(let i=0;i<N;i++){particles[2*i]=sim.x[i];particles[2*i+1]=sim.y[i]}
+    g.bindFramebuffer(g.FRAMEBUFFER,fbo);g.viewport(0,0,fw,fh);g.clear(g.COLOR_BUFFER_BIT);
+    g.useProgram(deposit);g.enable(g.BLEND);
+    g.bindBuffer(g.ARRAY_BUFFER,position);
+    g.bufferData(g.ARRAY_BUFFER,particles,g.DYNAMIC_DRAW);
+    g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);g.drawArrays(g.POINTS,0,N);
+    g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,canvas.width,canvas.height);
+    g.disable(g.BLEND);g.useProgram(shade);g.bindBuffer(g.ARRAY_BUFFER,plane);
+    g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);g.drawArrays(g.TRIANGLES,0,3);
+  }
+  return {resize,draw}
+}
+
+// Density fallback for devices with graphics acceleration disabled.
+function paint2D(canvas,sim){
+  const ctx=canvas.getContext('2d',{alpha:false});
+  let frame,density,w,h,scale;
+  function resize(){
+    scale=min(5.75,innerWidth/sim.W);w=canvas.width=Math.round(sim.W*scale);h=canvas.height=Math.round(sim.H*scale);
+    frame=ctx.createImageData(w,h);density=buf(w*h)
+  }
+  function draw(){
+    density.fill(0);
+    const rad=scale*2.34,rr=1/(rad*rad);
+    for(let i=0;i<N;i++){
+      const X=sim.x[i]*scale,Y=sim.y[i]*scale;
+      for(let row=max(0,floor(Y-rad));row<min(h,Y+rad);row++){
+        let q=1-(row-Y)**2*rr;
+        for(let col=max(0,floor(X-rad));col<min(w,X+rad);col++){
+          const p=q-(col-X)**2*rr;
+          if(p>0)density[row*w+col]+=p*p*p
+        }
+      }
+    }
+    let rgba=frame.data;
+    for(let k=0;k<density.length;k++){
+      const f=density[k],mask=clamp((f-.8)*2.1);
+      let l=0;
+      if(mask){
+        const dx=(density[k+2]||f)-(density[k-2]||f);
+        const dy=(density[k+2*w]||f)-(density[k-2*w]||f);
+        const highlight=max(0,(dy+.46*dx)/sqrt(.25+dx*dx+dy*dy));
+        l=8+3*min(f*.3,1)+70*highlight**4/(1+12*(f-2.52)**2);
+      }
+      const light=(1-mask)*(1-.071*min(f,1)),d=k*4;
+      rgba[d]=247*light+mask*l;rgba[d+1]=246*light+mask*l;
+      rgba[d+2]=240*light+mask*l*1.09;rgba[d+3]=255
+    }
+    ctx.putImageData(frame,0,0)
+  }
+  return {draw,resize}
+}
+
+// No recording or network. A high-pass filter suppresses rumble.
+// Log-frequency centroid, spectral spread, band balance and attacks drive distinct forces.
+function listening(context,stream){
+  const source=context.createMediaStreamSource(stream),hp=context.createBiquadFilter();
+  hp.type='highpass';hp.frequency.value=83;
+  const fft=context.createAnalyser();fft.fftSize=2048;fft.smoothingTimeConstant=.42;
+  source.connect(hp);hp.connect(fft);
+  const samples=buf(fft.fftSize),db=buf(fft.frequencyBinCount),bins=buf(db.length);
+  const hz=context.sampleRate/fft.fftSize;
+  for(let i=0;i<bins.length;i++)bins[i]=clamp(Math.log2(max(1,i*hz)/90)/6);
+  let ambient=.0025,slow=.004,opened=0,streak=0,voiced=false,rest=0;
+  return function read(seconds){
+    fft.getFloatTimeDomainData(samples);fft.getFloatFrequencyData(db);
+    let energy=0,sum=0,low=0,center=0,second=0;
+    for(let i=0;i<samples.length;i++)energy+=samples[i]**2;
+    const level=sqrt(energy/samples.length);
+    for(let i=2;i<db.length&&i*hz<8000;i++){
+      const mass=10**(db[i]*.074);
+      sum+=mass;
+      if(i*hz<420)low+=mass;
+      center+=mass*bins[i];second+=mass*bins[i]**2
+    }
+    center/=sum+1e-12;
+    const color=clamp(4.3*sqrt(max(0,second/(sum+1e-12)-center*center)));
+    const beat=clamp((level-slow)/(.013+slow*.9));
+    slow+=(level-slow)*(1-exp(-seconds*8));
+    opened+=seconds;
+    if(opened<.17)ambient=min(.008,max(.0006,level*.68));
+    const floorRms=clamp(ambient*2.65,.0055,.042);
+    if(level<floorRms||(!voiced&&opened<.22)){
+      ambient+=(min(level,.015)-ambient)*(1-exp(-seconds*(level<ambient?5:1.1)))
+    }
+    const audible=level>floorRms*(voiced?.69:1)&&opened>.13;
+    streak=audible?streak+seconds:0;
+    rest=audible?0:rest+seconds;
+    if(streak>.042||streak>.015&&level>floorRms*3)voiced=true;
+    if(rest>.115)voiced=false;
+    return {vol:voiced?clamp(.15+Math.log1p(max(0,level-ambient)*36)*.54):0,
+      tone:center,beat,low:low/(sum+1e-12),color}
+  }
+}
+function silentPhrase(){
+  const rand=randomSource(fresh()),syllables=[];
+  let length=0;
+  for(let i=0,n=8+floor(rand()*7);i<n;i++){
+    const duration=.21+.29*rand();
+    syllables.push({start:length,duration,amp:.38+.59*rand(),pitch:.13+.57*rand(),
+      bass:.08+.84*rand(),color:.24+.71*rand()});
+    length+=duration+rand()*.04;
+  }
+  return {length,read(t){
+    const p=syllables.find(s=>s.start+s.duration>t)||syllables[syllables.length-1];
+    const f=clamp((t-p.start)/p.duration);
+    return {vol:p.amp*(.22+.78*sin(Math.PI*f)**.7),beat:exp(-((f-.16)**2)*74),
+      tone:p.pitch*(.82+.32*f),low:p.bass,color:p.color};
+  }}
+}
+
+const $=id=>document.getElementById(id);
+const root=document.body;
+let canvas=$('bath'),surface;
+const sim=tank(innerWidth/innerHeight);
+function backup(){
+  const next=canvas.cloneNode(false);canvas.replaceWith(next);canvas=next;
+  surface=paint2D(canvas,sim);surface.resize()
+}
+try{
+  surface=paintGL(canvas,sim);surface.resize();
+  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();backup()})
+}catch(error){console.warn(error.message);backup()}
+function resize(){
+  if(!innerWidth||!innerHeight)return;
+  sim.resize(innerWidth/innerHeight);surface.resize();surface.draw()
+}
+window.addEventListener('resize',resize);
+let messageTimer;
+function message(text,ms=3900){
+  clearTimeout(messageTimer);$('message').textContent=text;
+  if(text)messageTimer=setTimeout(()=>$('message').textContent='',ms)
+}
+let mic=null,provisional=null,pending=false,request=0,source='idle',phase='idle',age=0,quiet=0;
+let phrase=null,elapsed=0,manual=false,hold=11,shownCount=0,level=0,turn=0;
+const bars=Array.from({length:15},()=>$('meter').appendChild(document.createElement('b')));
+function setText(id,value){
+  const el=$(id);if(el.textContent!==value)el.textContent=value
+}
+function updateLabels(){
+  const active=!!mic;
+  root.classList.toggle('listening',active);
+  $('mic').setAttribute('aria-pressed',String(active));
+  setText('micText',pending?'取消授权请求':active?'关闭麦克风':'开启麦克风');
+  $('mic').title=active?'停止使用麦克风':'对着麦克风说话，声音仅在本机分析';
+  $('test').title=active?'关闭麦克风并开始无声测试':'用新的磁场模拟一段声音，也可按住空格键再松开';
+  shownCount=sim.active;
+  const showing=phase==='guide'||phase==='grow'||phase==='settle'||phase==='hold';
+  setText('source',pending?'':showing?('激活 '+sim.active+'/16'):active?'麦克风':source==='test'?'无声测试':source==='demo'?'无声演示':'');
+  const label={idle:active?'请说话':'静候声音',speak:active?'聆听中':'浮起',guide:'牵引',grow:'生长',settle:'凝形',hold:'显现',fall:'沉降'};
+  setText('state',pending?'等待麦克风授权':label[phase])
+}
+function stage(next){
+  phase=next;age=0;
+  if(next==='guide')sim.form();
+  if(next==='fall')sim.release();
+  if(next==='idle')source=mic?'mic':'idle';
+  updateLabels()
+}
+function begin(){
+  sim.excite();quiet=0;hold=10+Math.random()*5;
+  stage('speak')
+}
+function closeMic(){
+  request++;pending=false;
+  if(provisional){provisional.close().catch(()=>{});provisional=null}
+  if(mic){
+    const previous=mic;mic=null;
+    previous.stream.getTracks().forEach(t=>t.stop());previous.context.close().catch(()=>{});
+  }
+  updateLabels()
+}
+function drop(){
+  phrase=null;manual=false;source=mic?'mic':'idle';stage('fall')
+}
+async function toggleMic(){
+  if(mic||pending){closeMic();drop();message('麦克风已关闭',1700);return}
+  if(!navigator.mediaDevices?.getUserMedia){
+    message('此浏览器无法收音。请用 Chrome 或 Edge 打开本地文件，或选择无声测试。',6700);return
+  }
+  const ticket=++request;
+  pending=true;message('');updateLabels();
+  let stream,context;
+  try{
+    context=new (window.AudioContext||window.webkitAudioContext)();
+    provisional=context;
+    const start=context.resume().catch(()=>{});
+    stream=await navigator.mediaDevices.getUserMedia({audio:{noiseSuppression:true,echoCancellation:true,autoGainControl:true},video:false});
+    if(ticket!==request){stream.getTracks().forEach(t=>t.stop());context.close();return}
+    await start;
+    if(ticket!==request){stream.getTracks().forEach(t=>t.stop());context.close();return}
+    const read=listening(context,stream);
+    mic={stream,context,read};pending=false;provisional=null;
+    stream.getAudioTracks()[0].onended=()=>{
+      if(mic?.stream===stream){closeMic();drop();message('麦克风连接已断开，请重新开启。')}
+    };
+    drop();stage('idle');
+    message('说一句话，然后停下来。声音仅在本机分析。',4200)
+  }catch(e){
+    stream?.getTracks().forEach(t=>t.stop());context?.close().catch(()=>{});
+    if(ticket!==request)return;
+    pending=false;provisional=null;updateLabels();
+    const detail=e.name==='NotAllowedError'?'未获收音权限。请允许浏览器使用麦克风，或选择无声测试。':
+      e.name==='NotFoundError'?'没有检测到麦克风，可以先用无声测试。':'暂时无法收音，请检查麦克风或选择无声测试。';
+    message(detail,6500)
+  }
+}
+function test(held=false,initial=false){
+  if(mic||pending)closeMic();
+  message('');manual=held;source=initial?'demo':'test';
+  elapsed=0;phrase=silentPhrase();
+  begin()
+}
+function endPress(){if(manual){manual=false;phrase=null;quiet=0;stage('guide')}}
+$('mic').onclick=toggleMic;
+$('test').onclick=()=>test();
+let immersive=false;
+function setFull(value){
+  immersive=value;root.classList.toggle('immersive',value);
+  if(value&&!mic&&!pending&&phase==='idle')test(false,true)
+}
+async function fullscreen(){
+  if(document.fullscreenElement){await document.exitFullscreen();setFull(false);return}
+  if(immersive){setFull(false);return}
+  try{await document.documentElement.requestFullscreen({navigationUI:'hide'})}
+  catch{ /* In-app browsers may only allow a borderless page. */ }
+  setFull(true)
+}
+$('full').onclick=fullscreen;
+document.addEventListener('fullscreenchange',()=>setFull(!!document.fullscreenElement));
+let touched=0,keyboardNav=false;
+document.addEventListener('dblclick',e=>{if(e.target===canvas&&performance.now()-touched>430)fullscreen()});
+document.addEventListener('pointerdown',()=>{keyboardNav=false});
+document.addEventListener('pointerup',e=>{
+  if(e.target!==canvas||e.pointerType!=='touch')return;
+  const t=performance.now();
+  if(t-touched<360&&touched)fullscreen();touched=t
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Tab')keyboardNav=true;
+  if(e.altKey||e.metaKey||e.ctrlKey)return;
+  if(e.key==='Escape'&&immersive&&!document.fullscreenElement)setFull(false);
+  if(e.code==='KeyF'&&!e.repeat)fullscreen();
+  if(e.code==='Space'&&!mic&&!pending){
+    if(!immersive&&keyboardNav&&e.target.matches('button'))return;
+    e.preventDefault();if(!e.repeat)test(true)
+  }
+});
+document.addEventListener('keyup',e=>{if(e.code==='Space')endPress()});
+window.addEventListener('blur',endPress);
+window.addEventListener('pagehide',()=>{closeMic();drop()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mic)mic.context.resume().catch(()=>{})});
+let last=performance.now(),debt=0;
+function frame(now){
+  const delta=clamp((now-last)/1000,.0001,.085);last=now;
+  age+=delta;turn+=delta;elapsed+=delta;
+  let signal=null;
+  if(mic){
+    signal=mic.read(delta);
+    if(signal.vol>0){
+      if(phase!=='speak')begin();
+      quiet=0
+    }else quiet+=delta;
+  }else if(phrase){
+    if(manual&&elapsed>=phrase.length){elapsed=0;phrase=silentPhrase()}
+    if(elapsed<phrase.length){signal=phrase.read(elapsed);quiet=0}
+    else{quiet+=delta;phrase=null}
+  }else quiet+=delta;
+  if(phase==='speak'&&quiet>.47)stage('guide');
+  if(phase==='hold'&&age>hold)stage('fall');
+  if(phase==='fall'&&age>4.9)stage('idle');
+  if(phase==='idle'&&immersive&&age>1.5&&!mic&&!pending)test(false,true);
+  level+=((signal?.vol||0)-level)*(1-exp(-delta*14));
+  for(let k=0;k<bars.length;k++){
+    const mid=1-abs(k-7)/9;
+    const a=.10+mid*(level*(.51+.48*sin(turn*16+k*1.57)*cos(k*.7+turn*6))+(phase==='idle'?.02:.098));
+    bars[k].style.transform='scaleY('+a.toFixed(3)+')'
+  }
+  debt=min(.12,debt+delta);
+  let loops=0;
+  while(debt>=dt&&loops<6){sim.step(signal,phase==='hold');debt-=dt;loops++}
+  if(loops){
+    if(phase==='guide'||phase==='grow'||phase==='settle'){
+      if(phase!==sim.phase)stage(sim.phase);
+      else if(shownCount!==sim.active)updateLabels()
+    }
+    surface.draw()
+  }
+  requestAnimationFrame(frame)
+}
+test(false,true);
+surface.draw();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
