@@ -20,7 +20,7 @@ export default function ViewingTools(){
    e.preventDefault();e.stopPropagation();
    previousFocus.current=document.activeElement as HTMLElement;
    const link=target.closest('a');
-   setPhoto({src:target.dataset.full||target.currentSrc||target.src,title:target.alt||'作品图片',original:link?.href||target.dataset.full||target.src});
+   setPhoto({src:target.currentSrc||target.src,title:target.alt||'作品图片',original:link?.href||target.src});
    setScale(1);setPosition({x:0,y:0});
   }
   document.addEventListener('click',open,true);document.addEventListener('dblclick',open,true);

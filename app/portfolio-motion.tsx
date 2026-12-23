@@ -49,7 +49,7 @@ function coverTransition(source:Element|null|undefined,target:()=>Element|null,u
  transition.finished.catch(()=>{}).finally(()=>{if(activeTransition!==transition)return;activeTransition=undefined;clearTransitionCovers();done?.()});
 }
 export function openWithMotion(index:number,cover:string,update:()=>void){
- const source=document.querySelector('.spot-open img[data-art="'+index+'"],.folio-room img[data-art="'+index+'"]')||Array.from(document.querySelectorAll<HTMLImageElement>('.spot-open img,.folio-room img')).find(img=>img.getAttribute('src')===cover);
+ const source=document.querySelector<SVGElement>(`[data-file-number="${94+index}"] image`)||Array.from(document.querySelectorAll<HTMLImageElement>('.research-sidebar img')).find(img=>img.getAttribute('src')===cover);
  coverTransition(source,()=>document.querySelector('.dossier-intro figure img'),update);
 }
 export function returnWithMotion(index:number,update:()=>void,settled:()=>void){
